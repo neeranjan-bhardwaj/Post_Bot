@@ -1,4 +1,5 @@
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel,Field
 from config import setting
 from google import genai
@@ -16,7 +17,7 @@ class Request_Body(BaseModel):
     Role:str
     Intent:set[str]
     Experience:int
-    Skills:set[int]
+    Skills:set[str]
     Topic:str | None="Any topic according to the Role and Experience."
     CTA:set[str] | None=None
 
@@ -24,8 +25,22 @@ Client=genai.Client(api_key= setting.api_key_google)
 
 app=FastAPI()
 
-@app.get("/")
+origins = [
+    "http://localhost:3000", 
+    "https://your-frontend-domain.com",
+]
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=origins,          
+    allow_credentials=True,         
+    allow_methods=["*"],            
+    allow_headers=["*"],            
+)
+
+@app.post("/")
 async def Posts(Profile_json:Request_Body):
+    print("Server is here")
     Prompt=f"""You are a professional LinkedIn content writer and career branding expert.
         Your task is to generate a high-quality, authentic LinkedIn post that sounds human, confident, and professional — not salesy or overly motivational.
 
@@ -67,19 +82,20 @@ async def Posts(Profile_json:Request_Body):
         Output Expectations:
 
         The post should be well-formatted with short paragraphs for readability.
-        Length should be suitable for LinkedIn (not too short, not essay-length).
-        Tone should align with the intent (e.g., learning-focused, confident, exploratory, professional).
-        Do not invent fake achievements or experience.
-        Generate only the final LinkedIn post. Do not include explanations or analysis."""
+        -Length should be suitable for LinkedIn (not too short, not essay-length).
+        -Tone should align with the intent (e.g., learning-focused, confident, exploratory, professional).
+        -Do not invent fake achievements or experience.
+        -Generate only the final LinkedIn post. Do not include explanations or analysis.
+        -Make 5 post in one go
+        """
 
     Post_generated=Client.models.generate_content(
         model="gemini-3-flash-preview",
-        contents=Profile_json.message,
+        contents=Prompt,
         config={
-            "system_instruction":Prompt,
             "response_mime_type": "application/json",
             "response_json_schema": AI_Result.model_json_schema(),
         }
     )
     Posts=AI_Result.model_validate_json(Post_generated.text)
-    return {"test":Posts.Message}
+    return Posts
