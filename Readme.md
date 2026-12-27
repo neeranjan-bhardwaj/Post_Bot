@@ -13,12 +13,12 @@ Enter a topic, let the AI generate a post, and copy the result to publish it on 
 
 ## Tech Stack
 
-| Technology | Purpose |
-|---|---|
-| Next.js | Frontend |
-| TypeScript | Frontend development |
-| Python | Backend development |
-| FastAPI | Backend API |
+| Technology    | Purpose                  |
+| ------------- | ------------------------ |
+| Next.js       | Frontend                 |
+| TypeScript    | Frontend development     |
+| Python        | Backend development      |
+| FastAPI       | Backend API              |
 | Generative AI | LinkedIn post generation |
 
 ## Project Structure
